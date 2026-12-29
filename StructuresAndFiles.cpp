@@ -6,6 +6,7 @@
 ***************************************/
 
 #include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <sstream>
 #include <string>
@@ -137,8 +138,9 @@ double findAverageAge(const vector<Car>& cars, int currentYear) {
 
 // The list must not be empty
 Car findOldestCar(const vector<Car>& cars) {
-  Car oldestCar = cars[0];
+  Car oldestCar{};
 
+  oldestCar = cars[0];
   for (size_t carIndex = 1; carIndex < cars.size(); ++carIndex) {
     // Strict comparison keeps the first car if the years are equal
     if (cars[carIndex].releaseYear < oldestCar.releaseYear) {
@@ -149,16 +151,75 @@ Car findOldestCar(const vector<Car>& cars) {
   return oldestCar;
 }
 
+string formatCar(const Car& car) {
+  ostringstream carText;
+
+  carText << car.brand << ' ' << car.releaseYear << ' '
+          << car.ownerSurname << ' ' << car.plateNumber;
+
+  return carText.str();
+}
+
+string buildReport(const vector<Car>& cars, const string& brand, int currentYear) {
+  constexpr int agePrecision = 2;
+  vector<Car> selectedCars;
+  ostringstream report;
+
+  selectedCars = selectByBrand(cars, brand);
+
+  report << fixed << setprecision(agePrecision)
+         << "Cars of brand " << brand << ":\n";
+  if (selectedCars.empty()) {
+    report << "EMPTY (no cars of this brand)\n"
+           << "Average age: NONE\n";
+  } else {
+    for (size_t carIndex = 0; carIndex < selectedCars.size(); ++carIndex) {
+      report << formatCar(selectedCars[carIndex]) << '\n';
+    }
+    report << "Average age: " << findAverageAge(selectedCars, currentYear) << '\n';
+  }
+
+  if (cars.empty()) {
+    report << "Oldest car in the file: NONE\n";
+  } else {
+    report << "Oldest car in the file: " << formatCar(findOldestCar(cars)) << '\n';
+  }
+
+  return report.str();
+}
+
+bool writeReport(const string& outputPath, const string& reportText) {
+  ofstream output(outputPath);
+
+  if (!output) {
+    cout << "ERROR output" << endl;
+    return false;
+  }
+
+  output << reportText;
+  // Without flush a write error may stay unnoticed in the buffer
+  output.flush();
+  if (!output) {
+    cout << "ERROR write" << endl;
+    return false;
+  }
+
+  return true;
+}
+
 int main() {
   int currentYear;
   string inputPath;
+  string outputPath;
   string brand;
   string yearText;
+  string reportText;
   vector<Car> cars;
-  vector<Car> selectedCars;
 
   cout << "Input file: ";
   getline(cin, inputPath);
+  cout << "Output file: ";
+  getline(cin, outputPath);
   cout << "Car brand: ";
   getline(cin, brand);
   cout << "Current year: ";
@@ -171,15 +232,12 @@ int main() {
     return 1;
   }
 
-  selectedCars = selectByBrand(cars, brand);
+  reportText = buildReport(cars, brand, currentYear);
 
-  cout << "Selected: " << selectedCars.size() << endl;
-  if (!selectedCars.empty()) {
-    cout << "Average age: " << findAverageAge(selectedCars, currentYear) << endl;
+  if (!writeReport(outputPath, reportText)) {
+    return 1;
   }
-  if (!cars.empty()) {
-    cout << "Oldest: " << findOldestCar(cars).ownerSurname << endl;
-  }
+  cout << reportText;
 
   return 0;
 }
