@@ -112,25 +112,74 @@ bool readCars(const string& inputPath, int currentYear, vector<Car>& cars) {
   return true;
 }
 
+vector<Car> selectByBrand(const vector<Car>& cars, const string& brand) {
+  vector<Car> selectedCars;
+
+  for (size_t carIndex = 0; carIndex < cars.size(); ++carIndex) {
+    if (cars[carIndex].brand == brand) {
+      selectedCars.push_back(cars[carIndex]);
+    }
+  }
+
+  return selectedCars;
+}
+
+// The list must not be empty
+double findAverageAge(const vector<Car>& cars, int currentYear) {
+  double ageSum = 0.0;
+
+  for (size_t carIndex = 0; carIndex < cars.size(); ++carIndex) {
+    ageSum += currentYear - cars[carIndex].releaseYear;
+  }
+
+  return ageSum / cars.size();
+}
+
+// The list must not be empty
+Car findOldestCar(const vector<Car>& cars) {
+  Car oldestCar = cars[0];
+
+  for (size_t carIndex = 1; carIndex < cars.size(); ++carIndex) {
+    // Strict comparison keeps the first car if the years are equal
+    if (cars[carIndex].releaseYear < oldestCar.releaseYear) {
+      oldestCar = cars[carIndex];
+    }
+  }
+
+  return oldestCar;
+}
+
 int main() {
   int currentYear;
   string inputPath;
+  string brand;
   string yearText;
   vector<Car> cars;
+  vector<Car> selectedCars;
 
   cout << "Input file: ";
   getline(cin, inputPath);
+  cout << "Car brand: ";
+  getline(cin, brand);
   cout << "Current year: ";
   getline(cin, yearText);
   if (!readInt(yearText, currentYear)) {
     cout << "ERROR year" << endl;
     return 1;
   }
-
   if (!readCars(inputPath, currentYear, cars)) {
     return 1;
   }
-  cout << "Records: " << cars.size() << endl;
+
+  selectedCars = selectByBrand(cars, brand);
+
+  cout << "Selected: " << selectedCars.size() << endl;
+  if (!selectedCars.empty()) {
+    cout << "Average age: " << findAverageAge(selectedCars, currentYear) << endl;
+  }
+  if (!cars.empty()) {
+    cout << "Oldest: " << findOldestCar(cars).ownerSurname << endl;
+  }
 
   return 0;
 }
