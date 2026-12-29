@@ -5,6 +5,7 @@
 * Вариант: 10                          *
 ***************************************/
 
+#include <fstream>
 #include <iostream>
 #include <sstream>
 #include <string>
@@ -78,27 +79,58 @@ bool parseCar(const string& line, int currentYear, Car& car) {
   return true;
 }
 
-int main() {
-  int currentYear;
-  string yearText;
+bool readCars(const string& inputPath, int currentYear, vector<Car>& cars) {
+  constexpr size_t maxCarCount = 100;
+  int lineNumber = 0;
   string line;
   Car currentCar{};
+  ifstream input(inputPath);
 
+  if (!input) {
+    cout << "ERROR input" << endl;
+    return false;
+  }
+
+  while (getline(input, line)) {
+    ++lineNumber;
+    // A file from Windows may keep the carriage return at the end of the line
+    if (!line.empty() && line.back() == '\r') {
+      line.pop_back();
+    }
+    if (cars.size() == maxCarCount || !parseCar(line, currentYear, currentCar)) {
+      cout << "ERROR line " << lineNumber << endl;
+      return false;
+    }
+    cars.push_back(currentCar);
+  }
+
+  if (input.bad()) {
+    cout << "ERROR read" << endl;
+    return false;
+  }
+
+  return true;
+}
+
+int main() {
+  int currentYear;
+  string inputPath;
+  string yearText;
+  vector<Car> cars;
+
+  cout << "Input file: ";
+  getline(cin, inputPath);
   cout << "Current year: ";
   getline(cin, yearText);
   if (!readInt(yearText, currentYear)) {
     cout << "ERROR year" << endl;
     return 1;
   }
-  cout << "Car record: ";
-  getline(cin, line);
 
-  if (!parseCar(line, currentYear, currentCar)) {
-    cout << "ERROR record" << endl;
+  if (!readCars(inputPath, currentYear, cars)) {
     return 1;
   }
-  cout << currentCar.brand << ' ' << currentCar.releaseYear << ' '
-      << currentCar.ownerSurname << ' ' << currentCar.plateNumber << endl;
+  cout << "Records: " << cars.size() << endl;
 
   return 0;
 }
