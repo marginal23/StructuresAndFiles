@@ -1,0 +1,5 @@
+Toyota;2010;Ivanov;A123BC
+Lada;1998;Petrov;B456CD
+Toyota;2018;Sidorova;C789EF
+BMW;2005;Orlov;D321GH
+Lada;1998;Volkov;E654KM
