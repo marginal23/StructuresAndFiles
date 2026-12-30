@@ -32,7 +32,6 @@ vector<string> splitFields(const string& line) {
     start = separator + 1;
     separator = line.find(';', start);
   }
-  // The last field has no separator after it and may be empty
   fields.push_back(line.substr(start));
 
   return fields;
@@ -46,7 +45,6 @@ bool readInt(const string& text, int& value) {
     return false;
   }
 
-  // Any symbol after the number is an error, for example 2.5 or 2010abc
   return !(parser >> extra);
 }
 
@@ -94,7 +92,6 @@ bool readCars(const string& inputPath, int currentYear, vector<Car>& cars) {
 
   while (getline(input, line)) {
     ++lineNumber;
-    // A file from Windows may keep the carriage return at the end of the line
     if (!line.empty() && line.back() == '\r') {
       line.pop_back();
     }
@@ -125,7 +122,6 @@ vector<Car> selectByBrand(const vector<Car>& cars, const string& brand) {
   return selectedCars;
 }
 
-// The list must not be empty
 double findAverageAge(const vector<Car>& cars, int currentYear) {
   double ageSum = 0.0;
 
@@ -136,13 +132,11 @@ double findAverageAge(const vector<Car>& cars, int currentYear) {
   return ageSum / cars.size();
 }
 
-// The list must not be empty
 Car findOldestCar(const vector<Car>& cars) {
   Car oldestCar{};
 
   oldestCar = cars[0];
   for (size_t carIndex = 1; carIndex < cars.size(); ++carIndex) {
-    // Strict comparison keeps the first car if the years are equal
     if (cars[carIndex].releaseYear < oldestCar.releaseYear) {
       oldestCar = cars[carIndex];
     }
@@ -197,7 +191,6 @@ bool writeReport(const string& outputPath, const string& reportText) {
   }
 
   output << reportText;
-  // Without flush a write error may stay unnoticed in the buffer
   output.flush();
   if (!output) {
     cout << "ERROR write" << endl;
